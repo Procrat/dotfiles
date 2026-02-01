@@ -112,5 +112,8 @@
 [help]
     autocorrect = prompt
 
+[init]
+    defaultBranch = main
+
 [github]
     user = Procrat
