@@ -594,6 +594,7 @@ setup_xinit() {
     ensure_aur_packages_exist i3lock-lixxia-git touchegg
     setup_keychain
     setup_light
+    setup_picom
     setup_redshift
     setup_touchegg
     link_dotfile 'xinitrc'
@@ -888,6 +889,12 @@ setup_pass() {
         warn "    pass git init"
         warn "    pass git remote add origin <remote-repo>"
     fi
+}
+
+setup_picom() {
+    # Picom is an X11 compositor
+    ensure_packages_exist picom
+    link_dotfile 'config/picom'
 }
 
 setup_redshift() {
