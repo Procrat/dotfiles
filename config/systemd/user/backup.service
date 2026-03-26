@@ -12,6 +12,7 @@ ExecStart=/usr/bin/aws-vault --backend=pass --pass-prefix=aws-cli exec restic \
     --repo s3:s3.amazonaws.com/procrat-backup \
     --option s3.storage-class=INTELLIGENT_TIERING \
     backup \
+    --exclude %h/docs/backup/signal \
     %h/archive \
     %h/docs \
     %h/music/old \
