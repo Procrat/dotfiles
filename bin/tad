@@ -14,8 +14,15 @@ tunes=(
     'synth pl G2 pl B2 pl D3 pl G3 pl D4 pl G4 delay 0 .1 .2 .3 .4 .5'
 )
 
-for (( quarter = 1; ; quarter = (quarter + 1) % 4 )); do
-    sleep 15m
+main() {
+    for (( quarter = 1; ; quarter = (quarter + 1) % 4 )); do
+        sleep 15m
+        play_sound "$quarter"
+        flash_screen
+    done
+}
+
+play_sound() {
     if [[ $quarter -eq 0 ]]; then
         ((beeps = 2))
     else
@@ -23,5 +30,20 @@ for (( quarter = 1; ; quarter = (quarter + 1) % 4 )); do
     fi
     # shellcheck disable=2086
     play -q -n ${tunes[$beeps]} remix - fade 0 4 .1 norm -1 vol .1
-done
+}
 
+flash_screen() {
+    if is_fullscreen; then
+        return
+    fi
+    flash-screen  # See ~/bin
+}
+
+is_fullscreen() {
+    local active_window_id
+    active_window_id=$(xprop -root _NET_ACTIVE_WINDOW | grep -o '0x[0-9a-f]*')
+    xprop -id "$active_window_id" _NET_WM_STATE | \
+        grep -q _NET_WM_STATE_FULLSCREEN
+}
+
+main

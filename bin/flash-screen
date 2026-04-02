@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+#
+# Makes the screen very briefly flash white.
+
+import tkinter as tk
+
+root = tk.Tk()
+root.overrideredirect(True)  # bypasses WM management
+root.geometry(f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}+0+0")
+root.configure(bg='white')
+root.after(200, root.destroy)
+root.mainloop()
