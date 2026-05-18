@@ -935,9 +935,13 @@ lua << EOF
     })
 
     -- Tell all LSP servers that we can handle snippets
-    local cmp_capabilities = require('cmp_nvim_lsp').default_capabilities()
+    local capabilities = vim.tbl_deep_extend(
+      'force',
+      vim.lsp.protocol.make_client_capabilities(),
+      require('cmp_nvim_lsp').default_capabilities()
+    )
     vim.lsp.config('*', {
-      capabilities = cmp_capabilities
+      capabilities = cmp_capabilities,
     })
 
     -- Enable language servers
