@@ -26,4 +26,6 @@ bindings = [
   # currently handled by the XMonad setup so it works beyond just terminal
   # windows, so this is just a fallback.
   { mods = "Super", key = "Return", action = "CreateNewWindow" },
+  # Suggested for newlines in Claude Code
+  { mods = "Shift", key = "Return", chars = "\u001B\r" }
 ]

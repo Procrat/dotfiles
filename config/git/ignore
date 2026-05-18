@@ -41,3 +41,5 @@ todo
 # Databases
 *.sqlite
 *.sqlite3
+
+**/.claude/settings.local.json
