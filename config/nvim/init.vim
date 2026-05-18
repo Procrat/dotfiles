@@ -94,6 +94,10 @@ Plug 'MunifTanjim/nui.nvim'
 " Update LSP servers after file tree modification
 Plug 'antosha417/nvim-lsp-file-operations'  " requires plenary
 
+" -- AI completion
+Plug 'zbirenbaum/copilot.lua'
+Plug 'copilotlsp-nvim/copilot-lsp'  " For copilot.lua's Next Edit Suggestions
+
 call plug#end()
 
 " }}}
@@ -1192,6 +1196,50 @@ lua << EOF
       vim.keymap.set('n', 'd', dap.down, { buffer = args.buf })
       vim.keymap.set('n', 'b', dap.step_back, { buffer = args.buf })
     end
+  })
+EOF
+
+" }}}
+" AI completion {{{
+
+lua << EOF
+  -- GitHub Copilot inline suggestions. Run :Copilot auth once to sign in.
+  -- Insert-mode mappings:
+  --   <M-l>      Accept suggestion
+  --   <M-Right>  Accept next word
+  --   <M-]>      Next suggestion
+  --   <M-[>      Previous suggestion
+  --   <C-]>      Dismiss
+  require('copilot').setup({
+    panel = { enabled = false },
+    suggestion = {
+      auto_trigger = true,
+      keymap = {
+        accept_word = '<M-Right>',
+      },
+    },
+    -- Next Edit Suggestion: after an edit, Copilot proposes the next edit
+    -- (often elsewhere in the buffer). Experimental.
+    --   <leader>p  Accept and jump to the next edit
+    --   <Esc>      Dismiss (passes through if no suggestion is showing)
+    nes = {
+      enabled = true,
+      auto_trigger = true,
+      keymap = {
+        accept_and_goto = '<leader>p',
+        accept = false,
+        dismiss = '<Esc>',
+      },
+    },
+    -- Denylist: enable everywhere by default, opt out of filetypes where
+    -- Copilot tends to be noisy or hallucinate.
+    filetypes = {
+      gitcommit = false,
+      journal = false,
+      markdown = false,
+      text = false,
+      ['*'] = true,
+    },
   })
 EOF
 
