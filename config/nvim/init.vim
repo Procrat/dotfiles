@@ -54,7 +54,8 @@ Plug 'j-hui/fidget.nvim', { 'tag': 'legacy' }
 Plug 'folke/trouble.nvim'  " Optionally requires nvim-web-devicons
 " For trouble.nvim & bufferline.nvim. Requires a Nerd Font.
 Plug 'nvim-tree/nvim-web-devicons'
-Plug 'nvim-lua/plenary.nvim'  " For telescope.nvim & none-ls.nvim
+Plug 'nvim-lua/plenary.nvim'  " For telescope.nvim, none-ls.nvim & diffview.nvim
+Plug 'sindrets/diffview.nvim'  " Requires plenary; optionally nvim-web-devicons
 Plug 'nvim-telescope/telescope.nvim'
 Plug 'nvim-telescope/telescope-ui-select.nvim'
 Plug 'nvimtools/none-ls.nvim'
@@ -478,6 +479,20 @@ let g:vim_markdown_strikethrough = 1
 let g:clever_f_smart_case = 1
 
 " }}}
+" sindrets/diffview.nvim {{{
+
+lua << EOF
+  local close = { 'n', 'q', '<Cmd>DiffviewClose<CR>', { desc = 'Close Diffview' } }
+  require('diffview').setup({
+    keymaps = {
+      view = { close },
+      file_panel = { close },
+      file_history_panel = { close },
+    },
+  })
+EOF
+
+" }}}
 " sheerun/vim-polyglot {{{
 
 " Stop vim-vue from slowing down (See https://github.com/posva/vim-vue)
@@ -817,6 +832,15 @@ nnoremap <leader>gdf :Git df<CR>
 nnoremap <leader>gdc :Git dfc<CR>
 "   <leader>gds  Show side-by-side diff for current file
 nnoremap <leader>gds :Gdiffsplit<CR>
+"   <leader>gdv  Open Diffview of working tree vs HEAD (e.g. to review Claude
+"                Code's edits made in another terminal). Use a revision arg
+"                like :DiffviewOpen HEAD~3 or main...HEAD for other ranges.
+"                In the file panel: <CR>/o open file, j/k move, - stage/unstage,
+"                X discard, gf go to file. q (or :DiffviewClose) to exit.
+nnoremap <leader>gdv :DiffviewOpen<CR>
+"   <leader>gdh  Open file history of current file (or selection in visual)
+nnoremap <leader>gdh :DiffviewFileHistory %<CR>
+vnoremap <leader>gdh :'<,'>DiffviewFileHistory<CR>
 "   <leader>glg  Show git lg in new window
 nnoremap <leader>glg :Git lg<CR>
 "   <leader>glp  Show git lgp in new window
