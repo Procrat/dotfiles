@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#
+# Performs a 3-way diff on the file tree to see whether all files are either
+# backed up or explicitly marked as fine to be thrown away on a system
+# reinstall.
+
+set -euo pipefail
+
+
+main() {
+  check_dev_repos_synced ~/repos
+  check_git_repo_synced ~/.password-store
+  # TODO
+  check_unaccounted_paths ~ \
+    ~/docs/backup/backed-up-directories \
+    ~/docs/backup/ignored-directories
+}
+
+
+check_dev_repos_synced() {
+  repos_dir=$1
+  mapfile -t git_repos < <(fd --unrestricted --glob .git "$repos_dir" --exec dirname)
+  for repo in "${git_repos[@]}"; do
+    check_git_repo_synced "$repo"
+  done
+}
+
+
+check_git_repo_synced() {
+  directory=$1
+
+  # Uncommitted changes (tracked + untracked)
+  if [ -n "$(git -C "$directory" status --porcelain)" ]; then
+      echo "Git repo $directory has uncommitted changes."
+  fi
+
+  # Stash entries
+  if [ -n "$(git -C "$directory" stash list)" ]; then
+      echo "Git repo $directory has stash entries present."
+  fi
+
+  # Unpushed work on any local branch
+  while read -r branch upstream; do
+      if [ -z "$upstream" ]; then
+          echo "Git repo $directory: branch '$branch' has no upstream."
+      elif [ "$(git -C "$directory" rev-list --count "$upstream..$branch")" != 0 ]; then
+          echo "Git repo $directory: branch '$branch' is ahead of '$upstream'."
+      fi
+  done <<EOF
+$(git -C "$directory" for-each-ref --format='%(refname:short) %(upstream:short)' refs/heads)
+EOF
+}
+
+
+check_unaccounted_paths() {
+  directory=$1
+  backed_up_dirs=$2
+  ignored_dirs=$3
+  unaccounted=$(fd --unrestricted --prune \
+    --ignore-file "$backed_up_dirs" \
+    --ignore-file "$ignored_dirs" \
+    . "$directory"
+  )
+  if [ -n "$unaccounted" ]; then
+    echo "Directories not backed up nor explicitly ignored:"
+    echo "$unaccounted"
+  fi
+}
+
+
+main
