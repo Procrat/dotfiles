@@ -3,7 +3,7 @@ Description=Notify user when system is degraded
 
 [Timer]
 OnBootSec=5min
-OnUnitActiveSec=1day
+OnUnitActiveSec=2hours
 
 [Install]
 WantedBy=timers.target
