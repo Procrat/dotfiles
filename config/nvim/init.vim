@@ -21,7 +21,6 @@ Plug 'plasticboy/vim-markdown'
 Plug 'psliwka/vim-smoothie'
 Plug 'rhysd/clever-f.vim'
 Plug 'rhysd/committia.vim'
-Plug 'shime/vim-livedown'  " Requires livedown
 Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-eunuch'
 Plug 'tpope/vim-fugitive'  " Requires git
@@ -779,19 +778,6 @@ augroup END
 
 "   <leader>T  Open file tree
 nnoremap <silent> <leader>T :Neotree toggle<CR>
-
-" }}}
-" shime/vim-livedown {{{
-
-"   <leader>v  Opens generated markdown in browser. See markdown_mappings.
-augroup markdown_livedown_mappings
-    autocmd!
-    au FileType markdown call s:MarkdownLiveDownMappings()
-    function! s:MarkdownLiveDownMappings()
-        nnoremap <buffer> <leader>v :LivedownPreview<CR>
-    endfunction
-augroup END
-
 
 " }}}
 " tpope/vim-commentary {{{

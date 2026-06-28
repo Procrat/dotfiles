@@ -432,8 +432,6 @@ setup_neovim() {
     # nvim-treesitter/nvim-treesitter optionally requires the tree-sitter
     # CLI for automatically installing parsers when entering a buffer
     ensure_packages_exist tree-sitter
-    # shime/vim-livedown
-    ensure_aur_packages_exist nodejs-livedown
     # tpope/vim-fugitive
     ensure_packages_exist git
     # lervag/vimtex requires a LaTeX compilation backend
