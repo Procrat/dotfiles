@@ -19,6 +19,12 @@ DOTFILES_DIR="$HOME/repos/dotfiles"
 
 
 install_everything() {
+    if [ "${1:-}" == '--force' ]; then
+        force=true
+    else
+        force=false
+    fi
+
     install_or_update_dotfiles
 
     setup_yay
@@ -85,6 +91,7 @@ setup_system() {
     # Periodically run reflector so we always have good mirrors
     ensure_systemd_unit_enabled reflector.timer
     # Periodically remove packages from the pacman cache
+    ensure_packages_exist pacman-contrib
     ensure_systemd_unit_enabled paccache.timer
 
     # Run ufw firewall
@@ -395,7 +402,6 @@ setup_shell_tools() {
         words
     ensure_aur_packages_exist \
         faketty
-    ensure_systemd_unit_enabled plocate-updatedb.timer
 }
 
 
@@ -443,10 +449,9 @@ setup_neovim() {
         prettier \
         python-flake8 \
         python-isort \
-        stylelint \
         terraform \
         vint
-    ensure_aur_packages_exist stylish-haskell-bin
+    ensure_aur_packages_exist stylelint stylish-haskell-bin
     # akinsho/bufferline.nvim requires a Nerd Font
     setup_fonts
     # onsails/lspkind.nvim requires a Nerd Font
@@ -553,6 +558,9 @@ setup_aws() {
 
 setup_rust() {
     ensure_packages_exist rustup
+    if ! rustup default &>/dev/null; then
+        rustup default stable
+    fi
     rustup component add clippy rust-analyzer rustfmt 2>&1 | \
         grep -v ' is up to date' || true
 }
@@ -604,7 +612,7 @@ setup_xinit() {
 setup_window_manager() {
     context_note 'Ensuring XMonad is set up'
     ensure_packages_exist libx11 libxft libxinerama libxrandr libxss xorg-xmessage
-    ensure_aur_packages_exist stack-static
+    ensure_aur_packages_exist stack-bin
     link_dotfile 'config/xmonad'
     if ! command -v xmonad >/dev/null; then
         (
@@ -658,13 +666,14 @@ setup_launchers() {
         pavucontrol \
         ranger \
         rofi-calc \
-        rofi-pass \
         wmctrl \
         xdg-utils \
         xorg-xprop \
         xterm \
         zsh
-    ensure_aur_packages_exist brave-bin
+    ensure_aur_packages_exist \
+        brave-bin \
+        rofi-pass
     setup_alacritty
     setup_handlr
     setup_menu
@@ -708,7 +717,7 @@ setup_fonts() {
 setup_gtk_and_qt() {
     context_note 'Ensuring GTK & Qt set up'
 
-    ensure_packages_exist arc-gtk-theme
+    ensure_aur_packages_exist arc-gtk-theme
     # Adwaita icon theme is installed as a dependency of both GTK3 and GTK4,
     # so we don't have to install it explicitly.
     setup_fonts
@@ -719,7 +728,7 @@ setup_gtk_and_qt() {
     link_dotfile 'config/gtk-4.0/settings.ini'
 
     # The Qt theme is set in .xinitrc
-    ensure_packages_exist adwaita-qt5 adwaita-qt6
+    ensure_aur_packages_exist adwaita-qt5 adwaita-qt6
 }
 
 
@@ -774,7 +783,6 @@ setup_applications() {
         pavucontrol \
         puzzles \
         rofi-calc \
-        rofi-pass \
         rofimoji \
         signal-desktop \
         transmission-gtk \
@@ -786,7 +794,8 @@ setup_applications() {
         brave-bin \
         ferdium-bin \
         mycrypto-bin \
-        nsxiv
+        nsxiv \
+        rofi-pass
     setup_alacritty
     setup_mpv
     setup_nsxiv
@@ -849,7 +858,7 @@ setup_keychain() {
     # Keychain is an SSH agent and GPG agent
 
     # For SSH agent
-    ensure_aur_packages_exist gnome-ssh-askpass3
+    ensure_aur_packages_exist seahorse
     setup_ssh
 
     # For GPG agent
@@ -861,7 +870,7 @@ setup_keychain() {
 
 setup_light() {
     # Light is a brightness controller
-    ensure_packages_exist light
+    ensure_aur_packages_exist light
     ensure_user_in_group video
 }
 
@@ -885,9 +894,10 @@ setup_pass() {
         warn "Password store isn't created yet."
         warn "Create a new one with:"
         warn "    pass init <GPG-key-id>"
-        warn "Or connect to an existing remote repo with:"
+        warn "And optionally connect to an existing remote repo with:"
         warn "    pass git init"
         warn "    pass git remote add origin <remote-repo>"
+        warn "    pass git pull"
     fi
 }
 
@@ -971,13 +981,19 @@ link_dotfile() {
 }
 
 link_etc_dotfile() {
+    # Doesn't actually link because /etc and /home are on different btrfs subvolumes
     local dotfile="$1"
     local link="/etc/${dotfile}"
     local target="${DOTFILES_DIR}/etc/${dotfile}"
-    if ! diff -q "$target" "$link" 2>/dev/null; then
-        note "Linking dotfile /etc/$dotfile"
+    if diff -qr "$target" "$link" 2>/dev/null; then
+        return
+    fi
+    if [ -e "$target" ] && [ "$force" != true ]; then
+        note "Dotfile drifted: $link"
+    else
+        note "Copying dotfile $link"
         sudo mkdir -p "$(dirname "$link")"
-        sudo ln -fnT "$target" "$link"
+        sudo cp -r "$target" "$link"
         sudo chown -R root:root "$link"
     fi
 }
@@ -1012,9 +1028,9 @@ ensure_user_in_group() {
 ensure_systemd_unit_enabled() {
     local unit="$1"
     local enabled
-    enabled=$(systemctl is-enabled "$unit")
+    enabled=$(systemctl is-enabled "$unit" || true)
     local active
-    active=$(systemctl is-active "$unit")
+    active=$(systemctl is-active "$unit" || true)
     if [[ "$enabled" != enabled || "$active" != active ]]; then
         note "Enabling and starting systemd unit $unit"
         sudo systemctl enable --now "$unit"
@@ -1098,4 +1114,4 @@ install_arch_package_from_git_repo() {
 ##################
 
 
-install_everything
+install_everything "$@"

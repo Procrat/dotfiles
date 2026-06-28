@@ -45,7 +45,7 @@ unclutter --fork \
 redshift &
 
 # Start keychain, a SSH agent & GPG agent combined
-export SSH_ASKPASS=/usr/lib/ssh/gnome-ssh-askpass3
+export SSH_ASKPASS=/usr/lib/seahorse/ssh-askpass
 eval "$(keychain --eval --noask id_ed25519 stijnseghers@gmail.com)"
 
 # Inject some environment variables into systemd and D-Bus sessions
