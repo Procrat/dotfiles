@@ -96,6 +96,7 @@ setup_system() {
 
     # Run ufw firewall
     ensure_packages_exist ufw
+    ensure_systemd_unit_enabled ufw.service
     if [[ "$(sudo ufw status | head -1)" != "Status: active" ]]; then
         sudo ufw default deny
         sudo ufw enable
@@ -128,9 +129,13 @@ setup_system() {
     # Periodically run TRIM on SSDs
     ensure_systemd_unit_enabled fstrim.timer
 
+    # Periodically refresh fwupd metadata (firmware updates)
+    ensure_systemd_unit_enabled fwupd-refresh.timer
+
     # Other system utitilities
     ensure_packages_exist fwupd pkgstats
-    ensure_aur_packages_exist downgrade
+    ensure_aur_packages_exist downgrade stevenblack
+    ensure_systemd_unit_enabled stevenblack.timer
 
     # Lostfiles
     ensure_packages_exist lostfiles
@@ -193,6 +198,8 @@ setup_bin_dir() {
     setup_rofi
     # dim-screen
     setup_light
+    # flash-screen
+    ensure_packages_exist tk
     # https-server
     ensure_packages_exist python
     # lock-screen
@@ -314,11 +321,11 @@ setup_shell_aliases() {
         ipython \
         neovim \
         python \
-        ranger \
         ripgrep \
         terraform
     setup_handlr
     setup_pass
+    setup_ranger
     link_dotfile 'aliases'
 }
 
@@ -334,25 +341,6 @@ set_default_shell() {
 
 setup_shell_tools() {
     context_note 'Ensuring shell tools are set up'
-
-    # bat
-    setup_bat
-
-    # gcalcli
-    setup_gcalcli
-
-    # Git
-    ensure_packages_exist diff-so-fancy git git-lfs gnupg neovim
-    ensure_aur_packages_exist git-extras
-    link_dotfile 'config/git'
-
-    # IPython
-    ensure_packages_exist ipython
-    link_dotfile 'config/ipython/profile_default/ipython_config.py'
-
-    # ranger
-    ensure_packages_exist ranger
-    link_dotfile 'config/ranger/rc.conf'
 
     # System monitoring tools
     ensure_packages_exist \
@@ -374,9 +362,14 @@ setup_shell_tools() {
 
     # Network debugging tools
     ensure_packages_exist \
+        inetutils \
+        jnettop \
         ldns \
+        macchanger \
         mtr \
         nmap \
+        openbsd-netcat \
+        speedtest-cli \
         whois
 
     # Data wrangling tools
@@ -385,12 +378,16 @@ setup_shell_tools() {
         jq \
         moreutils \
         perl-image-exiftool \
+        postgresql-libs \
         pv \
         ripgrep \
         unrar \
         unzip \
         xsv \
         zip
+    ensure_aur_packages_exist \
+        ast-grep-bin
+    setup_bat
 
     # Other useful tools
     ensure_packages_exist \
@@ -401,7 +398,9 @@ setup_shell_tools() {
         strace \
         words
     ensure_aur_packages_exist \
-        faketty
+        faketty \
+        words-nl
+    setup_ranger
 }
 
 
@@ -431,7 +430,7 @@ setup_neovim() {
     ensure_packages_exist fzf ripgrep
     # nvim-treesitter/nvim-treesitter optionally requires the tree-sitter
     # CLI for automatically installing parsers when entering a buffer
-    ensure_packages_exist tree-sitter
+    ensure_packages_exist tree-sitter-cli
     # tpope/vim-fugitive
     ensure_packages_exist git
     # lervag/vimtex requires a LaTeX compilation backend
@@ -460,6 +459,7 @@ setup_neovim() {
     ensure_packages_exist \
         bash-language-server \
         biome \
+        eslint-language-server \
         lua-language-server \
         pyright \
         tflint \
@@ -515,12 +515,20 @@ setup_vscode() {
 setup_development_tools() {
     context_note 'Ensuring development tools are installed'
 
+    # Git
+    ensure_packages_exist diff-so-fancy git git-lfs gnupg neovim
+    ensure_aur_packages_exist git-extras
+    link_dotfile 'config/git'
+
     # Python
     ensure_packages_exist \
         ipython \
         python-pipenv \
-        python-poetry
+        python-poetry \
+        ruff \
+        uv
     ensure_aur_packages_exist pipdeptree
+    link_dotfile 'config/ipython/profile_default/ipython_config.py'
 
     # Rust
     ensure_packages_exist \
@@ -548,7 +556,7 @@ setup_development_tools() {
 
 setup_aws() {
     # We use aws-vault with pass as its backend for credential management
-    ensure_packages_exist aws-cli aws-vault
+    ensure_packages_exist aws-cli-v2 aws-vault aws-session-manager-plugin
     # Requires a password to exist in `pass` for the relevant AWS profile
     setup_pass
     link_dotfile 'aws'
@@ -772,10 +780,12 @@ setup_applications() {
         eog \
         evince \
         firefox \
+        flameshot \
         gimp \
         gnome-disk-utility \
         imv \
         libreoffice-still \
+        lutris \
         nautilus \
         obsidian \
         pavucontrol \
@@ -798,8 +808,11 @@ setup_applications() {
     setup_mpv
     setup_nsxiv
     setup_pass
+    setup_printing
     setup_rofi
     setup_steam
+    # Enable trash bin instead of hard delete for other applications
+    ensure_packages_exist trash-cli
 
     link_dotfile 'config/mimeapps.list'
     link_dotfile 'local/share/applications'
@@ -903,6 +916,17 @@ setup_picom() {
     # Picom is an X11 compositor
     ensure_packages_exist picom
     link_dotfile 'config/picom'
+}
+
+setup_printing() {
+    ensure_packages_exist cups cups-pdf
+    ensure_systemd_unit_enabled cups.service
+}
+
+setup_ranger() {
+    # Ranger is a TUI file manager
+    ensure_packages_exist ranger ueberzug
+    link_dotfile 'config/ranger/rc.conf'
 }
 
 setup_redshift() {
