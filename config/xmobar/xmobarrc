@@ -8,6 +8,7 @@ Config {
               \%disku%\
               \<fc=#534636> <fn=1>│</fn> </fc>\
               \<action=`wifi-info | sed -z 's/\n$//' | xargs -0 notify-send -a wifi` button=1>%wi%</action>\
+              \%vpn%\
               \<fc=#534636> <fn=1>│</fn> </fc>\
               \%battery%\
               \<fc=#534636> <fn=1>│</fn> </fc>\
@@ -33,6 +34,10 @@ Config {
                    , "--"
                    , "--quality-icon-pattern", "<icon=wireless8-%%.xbm/>"
                    ] 80
+    , Run Com "sh"
+              ["-c", "if systemctl -q is-active nordlayer; then echo '  <fc=#CB6077>VPN on</fc>'; fi"]
+              "vpn"
+              50
     , Run Battery ["-t", "<leftipat> <left>"
                   , "-S", "true"
                   , "-h", "#BEB55B"
