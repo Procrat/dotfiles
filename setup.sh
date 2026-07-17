@@ -549,6 +549,11 @@ setup_development_tools() {
         nodejs-surge \
         fnm-bin
 
+    # Containers
+    ensure_packages_exist \
+        docker \
+        docker-buildx \
+
     # Cloud management
     ensure_packages_exist terraform
     ensure_aur_packages_exist ngrok
