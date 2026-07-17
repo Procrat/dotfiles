@@ -448,7 +448,7 @@ setup_neovim() {
         python-isort \
         terraform \
         vint
-    ensure_aur_packages_exist stylelint stylish-haskell-bin
+    ensure_aur_packages_exist hadolint-bin stylelint stylish-haskell-bin
     # akinsho/bufferline.nvim requires a Nerd Font
     setup_fonts
     # onsails/lspkind.nvim requires a Nerd Font

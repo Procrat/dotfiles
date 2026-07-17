@@ -322,6 +322,8 @@ lua << EOF
         null_ls.builtins.formatting.stylelint.with({
           condition = has_stylelint_config,
         }),
+        -- Dockerfile
+        null_ls.builtins.diagnostics.hadolint,
         -- Haskell
         null_ls.builtins.formatting.stylish_haskell,
         -- JS/TS/JSX/TSX/Vue
