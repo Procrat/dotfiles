@@ -524,6 +524,7 @@ setup_development_tools() {
     ensure_packages_exist \
         ipython \
         python-pipenv \
+        python-pipx \
         python-poetry \
         ruff \
         uv
