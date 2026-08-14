@@ -594,6 +594,7 @@ setup_desktop_environment() {
     context_note 'Ensuring fonts are set up'
     setup_fonts
     setup_gtk_and_qt
+    link_dotfile 'config/autostart'
 }
 
 setup_external_mouse() {

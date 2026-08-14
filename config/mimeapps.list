@@ -107,6 +107,8 @@ x-scheme-handler/https=brave-browser.desktop
 x-scheme-handler/ics=google-calendar-import.desktop
 x-scheme-handler/magnet=transmission-gtk.desktop
 x-scheme-handler/mailto=brave-browser.desktop
+x-scheme-handler/sgnl=signal.desktop
+x-scheme-handler/signalcaptcha=signal.desktop
 x-scheme-handler/spotify=spotify.desktop
 x-scheme-handler/terminal=Alacritty.desktop
 
