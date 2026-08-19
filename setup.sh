@@ -99,6 +99,8 @@ setup_system() {
     ensure_systemd_unit_enabled ufw.service
     if [[ "$(sudo ufw status | head -1)" != "Status: active" ]]; then
         sudo ufw default deny
+        sudo ufw allow syncthing
+        sudo ufw allow transmission
         sudo ufw enable
     fi
 
