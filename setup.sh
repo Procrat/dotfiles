@@ -583,7 +583,9 @@ setup_rust() {
 setup_desktop_environment() {
     context_note 'Ensuring desktop environment is set up'
     ensure_packages_exist xorg-server
+    setup_monitor
     setup_keymap
+    setup_touchpad
     setup_external_mouse
     setup_xinit
     setup_window_manager
@@ -595,6 +597,15 @@ setup_desktop_environment() {
     setup_fonts
     setup_gtk_and_qt
     link_dotfile 'config/autostart'
+}
+
+setup_monitor() {
+    # Droogkast-specific settings
+    link_etc_dotfile 'X11/xorg.conf.d/90-monitor.conf'
+}
+
+setup_touchpad() {
+    link_etc_dotfile 'X11/xorg.conf.d/30-touchpad.conf'
 }
 
 setup_external_mouse() {
