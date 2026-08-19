@@ -752,6 +752,7 @@ setup_gtk_and_qt() {
     link_dotfile 'config/gtk-3.0/settings.ini'
     # Note that the GTK theme is actually taken by the one set in .xinitrc
     link_dotfile 'config/gtk-4.0/settings.ini'
+    gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 
     # The Qt theme is set in .xinitrc
     ensure_aur_packages_exist adwaita-qt5 adwaita-qt6
