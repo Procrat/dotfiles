@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#
+# Turn off work VPN
+
+set -euo pipefail
+
+sudo nordlayer disconnect
+sudo systemctl stop nordlayer
