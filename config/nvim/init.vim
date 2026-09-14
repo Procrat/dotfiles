@@ -315,6 +315,8 @@ lua << EOF
       sources = {
         -- See https://github.com/nvimtools/none-ls.nvim/blob/main/doc/BUILTINS.md
         --
+        -- GitHub Actions workflows
+        null_ls.builtins.diagnostics.actionlint,
         -- CSS/Sass/SCSS/Less
         null_ls.builtins.diagnostics.stylelint.with({
           condition = has_stylelint_config,

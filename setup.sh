@@ -443,6 +443,7 @@ setup_neovim() {
     setup_rust
     # jose-elias-alvarez/null-ls.nvim
     ensure_packages_exist \
+        actionlint \
         jq \
         luacheck \
         prettier \
