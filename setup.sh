@@ -195,6 +195,8 @@ setup_bin_dir() {
     # calendar-remind
     ensure_packages_exist networkmanager
     setup_gcalcli
+    # claude-reap
+    ensure_packages_exist procps-ng
     # detect_monitors
     ensure_packages_exist xorg-xrandr
     setup_rofi

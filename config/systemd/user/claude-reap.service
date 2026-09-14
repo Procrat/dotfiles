@@ -1,0 +1,7 @@
+[Unit]
+Description=Reap orphaned Claude Code processes
+
+[Service]
+Type=oneshot
+ExecStart=%h/bin/claude-reap
+TimeoutStartSec=2min

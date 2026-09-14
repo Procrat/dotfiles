@@ -1,0 +1,114 @@
+#!/usr/bin/env bash
+#
+# Reap orphaned Claude Code processes.
+#
+# Claude Code runs each tool command in a shell below the session process. When
+# a command backgrounds something that outlives that shell -- a stray `&`, a
+# cleanup `kill` whose PID list came back empty, a tool call killed at its
+# timeout -- the leftovers are reparented to the user manager and nothing ever
+# reaps them. A `while :; do :; done` spinner left behind that way pins a core
+# until it is noticed by hand.
+#
+# Everything Claude spawns inherits CLAUDECODE and CLAUDE_PID in its
+# environment, and those survive exec, so a stray python or node is still
+# identifiable long after the shell that started it is gone. A marked process
+# whose owning session is no longer one of its ancestors is orphaned by
+# definition -- that is the only thing this kills.
+#
+# Pass --dry-run to list what would be killed without touching anything.
+
+set -euo pipefail
+
+# Leave young processes alone; one can briefly look parentless while it is
+# still being set up.
+readonly MIN_AGE_SECONDS=60
+
+euthanise="$(dirname "$(readlink -f "$0")")/euthanise"
+readonly euthanise
+
+ppid_of() {
+    ps -o ppid= -p "$1" 2>/dev/null | tr -d ' '
+}
+
+age_of() {
+    ps -o etimes= -p "$1" 2>/dev/null | tr -d ' '
+}
+
+claude_session_of() {
+    tr '\0' '\n' < "/proc/$1/environ" 2>/dev/null | sed -n 's/^CLAUDE_PID=//p' | head -1
+}
+
+# Ourselves and everything we run under. Without this, running the script by
+# hand from inside a Claude session would find its own shell carrying the
+# marker and kill the session out from under itself.
+protected_pids() {
+    local pid=$$
+    while [[ -n $pid ]] && [[ $pid -gt 1 ]]; do
+        echo "$pid"
+        pid=$(ppid_of "$pid")
+    done
+}
+
+# Orphaned == the session that spawned it is no longer an ancestor, because
+# either that session exited or the process was reparented away from it.
+is_orphaned() {
+    local pid="$1" session="$2"
+    while [[ -n $pid ]] && [[ $pid -gt 1 ]]; do
+        if [[ $pid == "$session" ]]; then
+            return 1
+        fi
+        pid=$(ppid_of "$pid")
+    done
+    return 0
+}
+
+main() {
+    local dry_run='' protected victims=() pid session age
+
+    if [[ ${1:-} == '--dry-run' ]]; then
+        dry_run=1
+    fi
+
+    protected=$(protected_pids)
+
+    for dir in /proc/[0-9]*; do
+        pid=${dir#/proc/}
+
+        if ! grep -qa 'CLAUDECODE=' "$dir/environ" 2>/dev/null; then
+            continue
+        fi
+        if grep -qxF "$pid" <<< "$protected"; then
+            continue
+        fi
+
+        session=$(claude_session_of "$pid")
+        if [[ -z $session ]]; then
+            continue
+        fi
+        if ! is_orphaned "$pid" "$session"; then
+            continue
+        fi
+
+        age=$(age_of "$pid")
+        if [[ -z $age ]] || [[ $age -lt $MIN_AGE_SECONDS ]]; then
+            continue
+        fi
+
+        echo "Orphan of Claude session $session, up ${age}s: $(ps -o args= -p "$pid" 2>/dev/null | cut -c1-100)"
+        victims+=("$pid")
+    done
+
+    if [[ ${#victims[@]} -eq 0 ]]; then
+        exit 0
+    fi
+
+    if [[ -n $dry_run ]]; then
+        echo "Would reap ${#victims[@]} orphaned Claude process(es): ${victims[*]}"
+        exit 0
+    fi
+
+    echo "Reaping ${#victims[@]} orphaned Claude process(es)."
+    "$euthanise" "${victims[@]}" || true
+}
+
+main "$@"
