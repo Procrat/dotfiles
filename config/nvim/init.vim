@@ -18,7 +18,6 @@ Plug 'mhinz/vim-sayonara', { 'on': 'Sayonara' }
 Plug 'nvim-treesitter/nvim-treesitter', { 'branch': 'master', 'do': ':TSUpdate'}
 Plug 'nvim-treesitter/nvim-treesitter-context'
 Plug 'plasticboy/vim-markdown'
-Plug 'psliwka/vim-smoothie'
 Plug 'rhysd/clever-f.vim'
 Plug 'rhysd/committia.vim'
 Plug 'tpope/vim-commentary'
@@ -64,6 +63,7 @@ Plug 'RRethy/nvim-base16'  " For lualine theme
 Plug 'akinsho/bufferline.nvim', { 'tag': 'v4.*' }
 Plug 'ActivityWatch/aw-watcher-vim'
 Plug 'mrcjkb/rustaceanvim'
+Plug 'folke/snacks.nvim'
 
 " -- Debugging / DAP (also not profiled yet)
 Plug 'mfussenegger/nvim-dap'
@@ -287,6 +287,15 @@ let g:csv_highlight_column = 'y'
 
 " Don't map <Esc>
 let g:lexima_map_escape = ''
+
+" }}}
+" folke/snacks.nvim {{{
+
+lua << EOF
+    require('snacks').setup({
+      scroll = { enabled = true }
+    })
+EOF
 
 " }}}
 " folke/which-key.nvim {{{
