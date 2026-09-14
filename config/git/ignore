@@ -42,4 +42,4 @@ todo
 *.sqlite
 *.sqlite3
 
-**/.claude/settings.local.json
+.claude/
