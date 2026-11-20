@@ -4,19 +4,51 @@ set -euo pipefail
 
 
 print_dirty_repos() {
-    local dir=$1
-    for repo in "$dir"/*; do
-        echo "$repo"
-        if [[ -d "$repo/.git" ]]; then
-            (
-                cd "$repo"
-                git status -sb
-            )
-        else
-            print_dirty_repos "$repo"
+    local parent_dir=$1
+    local depth=${2:-0}
+
+    for dir in "$parent_dir"/*/; do
+        dir=${dir%/}
+
+        if ! is_git_repo "$dir"; then
+            if [ "$depth" -le 2 ]; then
+                print_dirty_repos "$dir" $((depth + 1))
+            else
+                continue
+            fi
         fi
+
+        if is_clean "$dir"; then
+            continue
+        fi
+
+        printf '\033[1m%s\033[0m\n' "$dir"
+        git -C "$dir" status -sb
         echo
     done
 }
+
+
+is_git_repo() {
+    local dir=$1
+    [ "$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" = "$dir" ]
+}
+
+is_clean() {
+    local dir=$1
+    local stat head upstream ahead has_changes
+    stat=$(git -C "$dir" status --porcelain=v2 --branch)
+    head=$(sed -n 's/^# branch\.head //p' <<<"$stat")
+    upstream=$(sed -n 's/^# branch\.upstream //p' <<<"$stat")
+    ahead=$(sed -n 's/^# branch\.ab +\([0-9]\+\) -.*/\1/p' <<<"$stat")
+    # shellcheck disable=2251
+    ! grep -qv '^#' <<<"$stat"; has_changes=$?
+
+    [[ ':main:master:' == *:"$head":* ]] && \
+        [ -n "$upstream" ] && \
+        [ "$ahead" == '0' ] && \
+        [ "$has_changes" == '0' ]
+}
+
 
 print_dirty_repos "$HOME/repos"
