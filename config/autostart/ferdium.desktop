@@ -1,7 +1,1 @@
-[Desktop Entry]
-Type=Application
-Version=1.0
-Name=ferdium
-Exec=/usr/bin/ferdium
-StartupNotify=false
-Terminal=false
+/usr/share/applications/ferdium.desktop
