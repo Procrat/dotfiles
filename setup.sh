@@ -1038,7 +1038,7 @@ link_etc_dotfile() {
     if diff -qr "$target" "$link" 2>/dev/null; then
         return
     fi
-    if [ -e "$target" ] && [ "$force" != true ]; then
+    if [ -e "$link" ] && [ "$force" != true ]; then
         note "Dotfile drifted: $link"
     else
         note "Copying dotfile $link"
