@@ -2,7 +2,7 @@
 Include config.d/*
 
 Host *
-    AddKeysToAgent yes
+    AddKeysToAgent 24h
     ForwardAgent yes
     ControlMaster auto
     ControlPath /tmp/ssh-%r@%h:%p

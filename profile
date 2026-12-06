@@ -15,6 +15,9 @@ export RESTIC_PASSWORD_COMMAND='pass show restic'
 
 export RUST_BACKTRACE=1
 
+# Use the socket-activated ssh-agent systemd user unit
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
 # If we don't have a display server running yet, and this is the first virtual
 # console, start a graphical environment here. This allows us to still have
 # non-graphical virtual consoles next to TTY1 in case something goes wrong with

@@ -44,12 +44,11 @@ unclutter --fork \
 # Start daemon to automatically change colour temperature of screen
 redshift &
 
-# Start keychain, a SSH agent & GPG agent combined
+# Set prompt tool for SSH passphrase entry
 export SSH_ASKPASS=/usr/lib/seahorse/ssh-askpass
-eval "$(keychain --eval --noask id_ed25519 stijnseghers@gmail.com)"
 
 # Inject some environment variables into systemd and D-Bus sessions
-dbus-update-activation-environment --systemd PATH SSH_AGENT_PID SSH_ASKPASS SSH_AUTH_SOCK
+dbus-update-activation-environment --systemd PATH SSH_ASKPASS SSH_AUTH_SOCK
 
 # Start graphical-session.target (dependency) so we run
 # XDG Autostart services like picom, touchegg, ...

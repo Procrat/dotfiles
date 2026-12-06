@@ -629,7 +629,7 @@ setup_xinit() {
         xorg-xset \
         xss-lock
     ensure_aur_packages_exist i3lock-lixxia-git touchegg
-    setup_keychain
+    setup_secret_agents
     setup_light
     setup_picom
     setup_redshift
@@ -889,18 +889,22 @@ setup_handlr() {
     link_dotfile 'config/handlr'
 }
 
-setup_keychain() {
-    # Keychain is an SSH agent and GPG agent
-
-    # For SSH agent
-    ensure_aur_packages_exist seahorse
+setup_secret_agents() {
+    # SSH agent: OpenSSH's socket-activated user unit. Keys are added lazily on
+    # first use. These parts work together:
+    #  - user-level systemd unit in .config/sytemd/user/sockets.target.wants
+    #  - AddKeysToAgent 24h in .ssh/config
+    #  - SSH_AUTH_SOCK in .profile
+    ensure_aur_packages_exist seahorse  # For SSH_ASKPASS
     setup_ssh
 
-    # For GPG agent
+    # GPG agent: socket-activated by GnuPG itself. Prompting via pinentry.
     ensure_packages_exist gcr
     link_dotfile 'gnupg/gpg-agent.conf'
 
-    ensure_packages_exist keychain
+    # GNOME keyring (XDG Secret Service), unlocked on login via PAM.
+    ensure_packages_exist gnome-keyring
+    link_etc_dotfile 'pam.d/login'
 }
 
 setup_light() {
